@@ -1,0 +1,105 @@
+name: Windows 11 Pro VPS by DucThengGaming
+
+on:
+  workflow_dispatch:
+
+jobs:
+  win11:
+    runs-on: windows-latest
+    timeout-minutes: 3600
+
+    steps:
+      - name: "🌐 Bật Remote Desktop (RDP)"
+        shell: pwsh
+        run: |
+          Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
+          Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+          Write-Host "✅ RDP đã bật"
+
+      - name: "👤 Tạo User DucThengGaming"
+        shell: pwsh
+        run: |
+          net user DucThengGaming "123456" /add
+          net localgroup administrators DucThengGaming /add
+          Write-Host "✅ User đã tạo: DucThengGaming"
+
+      - name: "🎵 Tối ưu nghe nhạc + xem video"
+        shell: pwsh
+        run: |
+          powercfg -setacvalueindex SCHEME_CURRENT SUB_VIDEO VIDEOIDLE 0
+          powercfg -setacvalueindex SCHEME_CURRENT SUB_VIDEO VIDEOIDLEDIM 0
+          powercfg -setacvalueindex SCHEME_CURRENT SUB_VIDEO VIDEOCONLOCK 0
+          Write-Host "✨ Tối ưu video/audio hoàn tất"
+
+      - name: "🖼️ Đặt hình nền Windows 11 Wibu"
+        shell: pwsh
+        run: |
+          $url = "https://i.imgur.com/6q1hE1G.jpeg"
+          $save = "$env:USERPROFILE\Pictures\wibu.jpg"
+          Invoke-WebRequest -Uri $url -OutFile $save
+
+          $code = @"
+using System.Runtime.InteropServices;
+public class W {
+[DllImport("user32.dll",SetLastError=true)]
+public static extern bool SystemParametersInfo(int uAction,int uParam,string lpvParam,int fuWinIni);
+}
+"@
+          Add-Type $code
+          [W]::SystemParametersInfo(20,0,$save,3)
+
+          Write-Host "🌸 Wallpaper wibu đã được đặt!"
+
+      # ==========================
+      #   ⏳ FULL TIMER VIỆT HOÁ
+      # ==========================
+      - name: "⏳ Bộ đếm giờ VPS (Full Việt Hoá)"
+        shell: pwsh
+        run: |
+          Write-Host "============================================================"
+          Write-Host "         ⏳ CHỌN THỜI GIAN VPS • BẢN FULL EMOJI"
+          Write-Host "============================================================"
+          Write-Host "👉 Các thời gian hỗ trợ:"
+          Write-Host "   7 giờ | 6 giờ | 5 giờ | 4 giờ | 3 giờ | 2 giờ | 1 giờ"
+          Write-Host "   30 phút | 20 phút | 10 phút | 5 phút"
+          Write-Host "============================================================"
+
+          # ----------------------
+          #  CHỈ THÊM — KHÔNG SỬA
+          # ----------------------
+          $Selected = "6h"   # 👉 đổi ở đây nếu muốn
+
+          $Times = @{
+            "7h"  = 25200
+            "6h"  = 21600
+            "5h"  = 18000
+            "4h"  = 14400
+            "3h"  = 10800
+            "2h"  = 7200
+            "1h"  = 3600
+            "30m" = 1800
+            "20m" = 1200
+            "10m" = 600
+            "5m"  = 300
+          }
+
+          if (-not $Times.ContainsKey($Selected)) {
+            Write-Host "⚠️ Sai lựa chọn! Tự động chọn 1 giờ."
+            $Selected = "1h"
+          }
+
+          $Duration = $Times[$Selected]
+          $End = (Get-Date).AddSeconds($Duration)
+
+          Write-Host "⏳ VPS sẽ chạy: $Selected  (${Duration}s)"
+          Write-Host "============================================================"
+
+          while ((Get-Date) -lt $End) {
+            $Remain = $End - (Get-Date)
+            $txt = "{0:hh\:mm\:ss}" -f $Remain
+            Write-Host "🟢 Đang chạy… còn: $txt — Tắt lúc: $End"
+            Start-Sleep -Seconds 60
+          }
+
+          Write-Host "🔴 Hết thời gian — VPS sẽ tắt ngay!"
+          Write-Host "============================================================"
